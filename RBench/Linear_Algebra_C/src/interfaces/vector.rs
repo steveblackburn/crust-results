@@ -1,70 +1,84 @@
-use crate::linear_algebra::Vector;
-pub fn assert_vector_impl(v: &Vector) -> bool {
-    unimplemented!()
+#[derive(Clone, Debug)]
+pub struct Vector {
+    pub cols: usize,
+    pub data: Vec<f64>,
 }
-pub fn new_vector_impl(d: &[f64], cols: usize) -> Vector {
-    unimplemented!()
+
+impl Vector {
+    pub fn new(data: &[f64]) -> Vector {
+        Vector { cols: data.len(), data: data.to_vec() }
+    }
+
+    pub fn zero(cols: usize) -> Vector {
+        Vector { cols, data: vec![0.0; cols] }
+    }
+
+    pub fn size(&self) -> usize {
+        self.cols
+    }
+
+    pub fn size_bytes(&self) -> usize {
+        self.cols * std::mem::size_of::<f64>()
+    }
+
+    pub fn set(&mut self, i: usize, s: f64) {
+        self.data[i] = s;
+    }
+
+    pub fn get(&self, i: usize) -> f64 {
+        self.data[i]
+    }
+
+    pub fn magnitude(&self) -> f64 {
+        let sum: f64 = self.data.iter().map(|&x| x * x).sum();
+        sum.sqrt()
+    }
+
+    pub fn is_unit(&self) -> bool {
+        self.magnitude() == 1.0
+    }
+
+    pub fn dot_product(&self, other: &Vector) -> f64 {
+        assert_eq!(self.cols, other.cols);
+        self.data.iter().zip(other.data.iter()).map(|(&a, &b)| a * b).sum()
+    }
+
+    pub fn cross_product(&self, other: &Vector) -> Vector {
+        assert_eq!(self.cols, 3);
+        assert_eq!(other.cols, 3);
+        let mut data = vec![0.0; 3];
+        data[0] = self.data[1] * other.data[2] - self.data[2] * other.data[1];
+        data[1] = self.data[0] * other.data[2] - self.data[2] * other.data[0];
+        data[2] = self.data[0] * other.data[1] - self.data[1] * other.data[0];
+        Vector { cols: 3, data }
+    }
+
+    pub fn distance(&self, other: &Vector) -> f64 {
+        assert_eq!(self.cols, other.cols);
+        let sum: f64 = self.data.iter().zip(other.data.iter()).map(|(&a, &b)| (b - a) * (b - a)).sum();
+        sum.sqrt()
+    }
+
+    pub fn add(&self, other: &Vector) -> Vector {
+        assert_eq!(self.cols, other.cols);
+        let data: Vec<f64> = self.data.iter().zip(other.data.iter()).map(|(&a, &b)| a + b).collect();
+        Vector { cols: self.cols, data }
+    }
+
+    pub fn scale(&self, s: f64) -> Vector {
+        let data = self.data.iter().map(|&x| x * s).collect();
+        Vector { cols: self.cols, data }
+    }
+
+    pub fn pow(&self, k: f64) -> Vector {
+        let data = self.data.iter().map(|&x| x.powf(k)).collect();
+        Vector { cols: self.cols, data }
+    }
 }
-pub fn null_vector_impl(cols: usize) -> Vector {
-    unimplemented!()
-}
-pub fn zero_vector_impl(cols: usize) -> Vector {
-    unimplemented!()
-}
-pub fn fill_vector_impl(v: &mut Vector, n: f64) {
-    unimplemented!()
-}
-pub fn delete_vector_impl(v: Vector) {
-    unimplemented!()
-}
-pub fn copy_vector_impl(v: &Vector) -> Vector {
-    unimplemented!()
-}
-pub fn vector_size_impl(v: &Vector) -> usize {
-    unimplemented!()
-}
-pub fn vector_size_bytes_impl(v: &Vector) -> usize {
-    unimplemented!()
-}
-pub fn is_vector_equal_impl(v: &Vector, w: &Vector) -> bool {
-    unimplemented!()
-}
-pub fn set_vector_element_impl(v: &mut Vector, i: usize, s: f64) {
-    unimplemented!()
-}
-pub fn get_vector_element_impl(v: &Vector, i: usize) -> f64 {
-    unimplemented!()
-}
-pub fn print_vector_impl(v: &Vector, include_indices: bool) {
-    unimplemented!()
-}
-pub fn vector_magnitude_impl(v: &Vector) -> f64 {
-    unimplemented!()
-}
-pub fn is_unit_vector_impl(v: &Vector) -> bool {
-    unimplemented!()
-}
-pub fn is_vector_orthogonal_impl(v1: &Vector, v2: &Vector) -> bool {
-    unimplemented!()
-}
-pub fn dot_product_impl(v: &Vector, w: &Vector) -> f64 {
-    unimplemented!()
-}
-pub fn cross_product_impl(v: &Vector, w: &Vector) -> Vector {
-    unimplemented!()
-}
-pub fn vector_distance_impl(v: &Vector, w: &Vector) -> f64 {
-    unimplemented!()
-}
-pub fn add_vectors_impl(v1: &Vector, v2: &Vector) -> Vector {
-    unimplemented!()
-}
-pub fn scale_vector_impl(v: &Vector, s: f64) -> Vector {
-    unimplemented!()
-}
-pub fn pow_vector_impl(v: &Vector, k: f64) -> Vector {
-    unimplemented!()
-}
-pub fn scalar_triple_product_impl(v1: &Vector, v2: &Vector, v3: &Vector) -> f64 {
-    unimplemented!()
+
+impl PartialEq for Vector {
+    fn eq(&self, other: &Self) -> bool {
+        if self.cols != other.cols { return false; }
+        self.data == other.data
+    }
 }

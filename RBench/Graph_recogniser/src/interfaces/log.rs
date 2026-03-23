@@ -19,12 +19,37 @@ pub struct Logger {
 }
 impl Logger {
     pub fn new() -> Arc<Self> {
-       unimplemented!() 
+        let mut table = HashMap::new();
+        table.insert(LogType::Log, LogInfo { priority: 0, prefix: "log log:\t", suffix: "\n" });
+        table.insert(LogType::UnitTest, LogInfo { priority: 0, prefix: "unit testing:\t", suffix: "\n" });
+        table.insert(LogType::OpenHash, LogInfo { priority: 0, prefix: "open hash table:\t", suffix: "\n" });
+        table.insert(LogType::CuckooHash, LogInfo { priority: 0, prefix: "cuckoo hash table:\t", suffix: "\n" });
+        
+        Arc::new(Logger {
+            log_info_table: RwLock::new(table),
+        })
     }
     pub fn insert_log(&self, log_type: LogType, priority: u8, format: fmt::Arguments) {
-        unimplemented!()
+        let table = self.log_info_table.read().unwrap();
+        if let Some(info) = table.get(&log_type) {
+            if info.priority <= priority {
+                print!("{}{}{}", info.prefix, format, info.suffix);
+            }
+        }
     }
     pub fn change_log_priority(&self, log_type: LogType, new_priority: u8) -> u8 {
-        unimplemented!()
+        let mut table = self.log_info_table.write().unwrap();
+        if let Some(info) = table.get_mut(&log_type) {
+            let old = info.priority;
+            info.priority = new_priority;
+            return old;
+        }
+        0
+    }
+}
+pub struct LogConfig;
+impl LogConfig {
+    pub fn insert_log(log_type: LogType, priority: u8, format: fmt::Arguments) {
+        // Dummy placeholder if global is needed but Arc<Logger> is used in skeleton generally.
     }
 }

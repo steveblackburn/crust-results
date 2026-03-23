@@ -1,5 +1,10 @@
+#[path = "interfaces/bucket.rs"]
 pub mod bucket;
+#[path = "interfaces/cards.rs"]
 pub mod cards;
+#[path = "interfaces/deck.rs"]
 pub mod deck;
+#[path = "interfaces/holdemodds.rs"]
 pub mod holdemodds;
+#[path = "interfaces/hands.rs"]
 pub mod hands;

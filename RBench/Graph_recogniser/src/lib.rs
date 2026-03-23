@@ -1,6 +1,12 @@
+#[path = "interfaces/check.rs"]
 pub mod check;
+#[path = "interfaces/cuckoohash.rs"]
 pub mod cuckoohash;
+#[path = "interfaces/defs.rs"]
 pub mod defs;
+#[path = "interfaces/hash.rs"]
 pub mod hash;
+#[path = "interfaces/openhash.rs"]
 pub mod openhash;
+#[path = "interfaces/log.rs"]
 pub mod log;

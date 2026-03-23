@@ -1,1 +1,3 @@
-pub mod castom_math;
+pub mod interfaces {
+    pub mod castom_math;
+}

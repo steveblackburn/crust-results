@@ -22,7 +22,7 @@ fn verify_array_u8(a1: &[u8], a2: &[u8], len: usize) {
 }
 fn generate_input(base: u32, length: u32, bits: u32) -> Vec<u32> {
 let mut inbuf = vec![0; length as usize];
-let max = (1 << bits) - 1;
+    let max = if bits == 32 { u32::MAX } else { (1 << bits) - 1 };
 for i in 0..length {
 inbuf[i as usize] = if bits == 0 {
 base
@@ -66,7 +66,7 @@ verify(actual == in_data[i as usize], file!(), line!());
 fn rnd() -> u32 {
 static mut A: u32 = 3;
 unsafe {
-A = ((A * 214013 + 2531011) >> 16) & 32767;
+A = ((A.wrapping_mul(214013).wrapping_add(2531011)) >> 16) & 32767;
 A
 }
 }
@@ -76,7 +76,7 @@ let mut out = vec![0u8; 1024 * 10];
 let mut tmp = vec![0u32; 1024 * 10];
 println!("highlevel unsorted {} ints", length);
 for i in 0..length {
-in_data[i as usize] = 7 + (rnd() - 7);
+in_data[i as usize] = rnd().wrapping_sub(7).wrapping_add(7);
 }
 let s3 = forLib::for_compressed_size_unsorted(&in_data, length);
 tmp[s3 as usize] = 'x' as u32;
@@ -115,7 +115,7 @@ let mut out2 = vec![0u8; MAX * 8];
 let mut in_data = vec![0u32; MAX];
 println!("append unsorted, {} ints", MAX);
 for i in 0..MAX {
-in_data[i] = 7 + (rnd() - 7);
+in_data[i] = rnd().wrapping_sub(7).wrapping_add(7);
 let s1 = forLib::for_append_unsorted(&mut out1, i as u32, in_data[i]);
 let s2 = forLib::for_compress_unsorted(&in_data[..=i], &mut out2, (i + 1) as u32);
 verify(s1 == s2, file!(), line!());
@@ -169,23 +169,24 @@ verify(in_data[i as usize] == in_data[index as usize], file!(), line!());
 fn lowlevel_block32(bits: u32) {
 let in_data = generate_input(10, 32, bits);
 println!("lowlevel pack/unpack 32 ints, {:2} bits", bits);
-lowlevel_block_func(bits, for_gen::pack0_32, for_gen::unpack0_32, &in_data, 10, 32);
+lowlevel_block_func(bits, for_gen::FOR_PACK32[bits as usize], for_gen::FOR_UNPACK32[bits as usize], &in_data, 10, 32);
 }
 fn lowlevel_block16(bits: u32) {
 let in_data = generate_input(10, 16, bits);
 println!("lowlevel pack/unpack 16 ints, {:2} bits", bits);
-lowlevel_block_func(bits, for_gen::pack0_16, for_gen::unpack0_16, &in_data, 10, 16);
+lowlevel_block_func(bits, for_gen::FOR_PACK16[bits as usize], for_gen::FOR_UNPACK16[bits as usize], &in_data, 10, 16);
 }
 fn lowlevel_block8(bits: u32) {
 let in_data = generate_input(10, 8, bits);
 println!("lowlevel pack/unpack  8 ints, {:2} bits", bits);
-lowlevel_block_func(bits, for_gen::pack0_8, for_gen::unpack0_8, &in_data, 10, 8);
+lowlevel_block_func(bits, for_gen::FOR_PACK8[bits as usize], for_gen::FOR_UNPACK8[bits as usize], &in_data, 10, 8);
 }
 fn lowlevel_blockx(length: usize, bits: u32) {
 let in_data = generate_input(10, 8, bits);
 println!("lowlevel pack/unpack  {} ints, {:2} bits", length, bits);
-lowlevel_blockx_func(bits, for_gen::pack0_x, for_gen::unpack0_x, &in_data, 10, length as u32);
+lowlevel_blockx_func(bits, for_gen::FOR_PACKX[bits as usize], for_gen::FOR_UNPACKX[bits as usize], &in_data, 10, length as u32);
 }
+
 fn main() {
 for i in 0..=32 {
 lowlevel_block32(i);

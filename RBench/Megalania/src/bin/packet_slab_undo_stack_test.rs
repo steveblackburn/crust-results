@@ -1,15 +1,17 @@
-use Megalania::lzma_packet;
-use Megalania::lzma_packet::LZMAPacketType;
+use Megalania::lzma::packet::{LZMAPacket, LZMAPacketType};
 use Megalania::{
     packet_slab::PacketSlab,
     packet_slab_undo_stack::{PacketSlabUndo, PacketSlabUndoStack},
 };
+
 pub fn pretty_print_test_name(name: &str) {
     println!("=== {} ===", name);
 }
+
 pub fn pretty_print_sub_test_name(name: &str) {
     println!("> {}", name);
 }
+
 const SLAB_SIZE: usize = 1024;
 
 #[test]
@@ -19,14 +21,14 @@ fn packet_slab_undo_stack_test_apply() {
     let mut undo_stack = PacketSlabUndoStack::new();
 
     {
-        let packets = slab.packets();
+        let packets = slab.packets_mut();
         for i in 0..SLAB_SIZE {
             let undo = PacketSlabUndo {
                 position: i,
                 old_packet: packets[i],
             };
             // change the packet to short rep.
-            packets[i] = lzma_packet::LZMAPacket::short_rep_packet();
+            packets[i] = LZMAPacket::short_rep_packet();
             undo_stack.insert(undo);
         }
     }
@@ -53,13 +55,13 @@ fn packet_slab_undo_stack_test_free() {
     let mut undo_stack = PacketSlabUndoStack::new();
 
     {
-        let packets = slab.packets();
+        let packets = slab.packets_mut();
         for i in 0..SLAB_SIZE {
             let undo = PacketSlabUndo {
                 position: i,
                 old_packet: packets[i],
             };
-            packets[i] = lzma_packet::LZMAPacket::short_rep_packet();
+            packets[i] = LZMAPacket::short_rep_packet();
             undo_stack.insert(undo);
         }
     }

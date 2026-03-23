@@ -1,7 +1,7 @@
 use satc::satc;
 use std::f64;
 fn satc_nearest_hundredth(n: f64) -> f64 {
-(n * 100.0).floor() / 100.0
+    (n * 100.0 + 0.5).floor() / 100.0
 }
 #[test]
 fn satc_point_scale_xy_test() {

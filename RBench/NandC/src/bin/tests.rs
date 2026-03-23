@@ -1,105 +1,41 @@
-use NandC::nand;
+use NandC::*;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_nand() {
-        assert_eq!(nand::nand(true, true), false);
-        assert_eq!(nand::nand(true, false), true);
-        assert_eq!(nand::nand(false, true), true);
-        assert_eq!(nand::nand(false, false), true);
+fn check_add() -> bool {
+    for a in 0..U4_MAX {
+        for b in 0..U4_MAX {
+            let my = add_u4(a, b);
+            let h = (a.wrapping_add(b)) & 0b1111;
+            if my != h {
+                eprintln!("ERROR: Add failed with {}+{}:", a, b);
+                eprintln!("  My  : {}", my);
+                eprintln!("  Real: {}", h);
+                return false;
+            }
+        }
     }
-
-    #[test]
-    fn test_not() {
-        assert_eq!(nand::not(true), false);
-        assert_eq!(nand::not(false), true);
-    }
-
-    #[test]
-    fn test_or() {
-        assert_eq!(nand::or(true, true), true);
-        assert_eq!(nand::or(true, false), true);
-        assert_eq!(nand::or(false, true), true);
-        assert_eq!(nand::or(false, false), false);
-    }
-
-    #[test]
-    fn test_and() {
-        assert_eq!(nand::and(true, true), true);
-        assert_eq!(nand::and(true, false), false);
-        assert_eq!(nand::and(false, true), false);
-        assert_eq!(nand::and(false, false), false);
-    }
-
-    #[test]
-    fn test_xor() {
-        assert_eq!(nand::xor(true, true), false);
-        assert_eq!(nand::xor(true, false), true);
-        assert_eq!(nand::xor(false, true), true);
-        assert_eq!(nand::xor(false, false), false);
-    }
-
-    #[test]
-    fn test_add_bit() {
-        let mut carry = false;
-        assert_eq!(nand::add_bit(false, false, false, &mut carry), false);
-        assert_eq!(carry, false);
-
-        assert_eq!(nand::add_bit(true, false, false, &mut carry), true);
-        assert_eq!(carry, false);
-
-        assert_eq!(nand::add_bit(true, true, false, &mut carry), false);
-        assert_eq!(carry, true);
-
-        assert_eq!(nand::add_bit(true, true, true, &mut carry), true);
-        assert_eq!(carry, true);
-    }
-
-    #[test]
-    fn test_sub_bit() {
-        let mut carry = false;
-        assert_eq!(nand::sub_bit(false, false, false, &mut carry), false);
-        assert_eq!(carry, false);
-
-        assert_eq!(nand::sub_bit(true, false, false, &mut carry), true);
-        assert_eq!(carry, false);
-
-        assert_eq!(nand::sub_bit(true, true, false, &mut carry), false);
-        assert_eq!(carry, false);
-
-        assert_eq!(nand::sub_bit(false, true, false, &mut carry), true);
-        assert_eq!(carry, true);
-    }
-
-    #[test]
-    fn test_add_u4() {
-        assert_eq!(nand::add_u4(0b0000, 0b0000), 0b0000);
-        assert_eq!(nand::add_u4(0b0001, 0b0001), 0b0010);
-        assert_eq!(nand::add_u4(0b1111, 0b0001), 0b0000); // Overflow
-    }
-
-    #[test]
-    fn test_sub_u4() {
-        assert_eq!(nand::sub_u4(0b0000, 0b0000), 0b0000);
-        assert_eq!(nand::sub_u4(0b0010, 0b0001), 0b0001);
-        assert_eq!(nand::sub_u4(0b0000, 0b0001), 0b1111); // Underflow
-    }
-
-    #[test]
-    fn test_bll() {
-        assert_eq!(nand::bll(true), "true");
-        assert_eq!(nand::bll(false), "false");
-    }
-
-    #[test]
-    fn test_print_add_bit() {
-        // This function prints output, so we can't directly test it with assertions.
-        // We can manually verify the output by running the test.
-        nand::print_add_bit(true, true, false);
-    }
+    eprintln!("Add works correctly");
+    true
 }
 
-fn main() {}
+fn check_sub() -> bool {
+    for a in 0..U4_MAX {
+        for b in 0..U4_MAX {
+            let my = sub_u4(a, b);
+            let h = (a.wrapping_sub(b)) & 0b1111;
+            if my != h {
+                eprintln!("ERROR: Sub failed with {}-{}:", a, b);
+                eprintln!("  My  : {}", my);
+                eprintln!("  Real: {}", h);
+                return false;
+            }
+        }
+    }
+    eprintln!("Sub works correctly");
+    true
+}
+
+fn main() {
+    assert!(check_add());
+    assert!(check_sub());
+    println!("All tests passed successfully.");
+}

@@ -1,21 +1,37 @@
 // activation_fnc.rs
 /// Hyperbolic tangent activation function (scaled).
 pub fn tangenth(x: f32) -> f32 {
-    unimplemented!();
+    x.tanh() * 5.0
 }
-/// Sigmoid activation function.
+
 pub fn sigmoid(x: f32) -> f32 {
-    unimplemented!();
+    1.0 / (1.0 + (-x).exp())
 }
-/// Sets the function pointer to the tanh activation function.
+
 pub fn selectTangActivationFunction(func_ptr: &mut Option<fn(f32) -> f32>) {
-    unimplemented!();
+    *func_ptr = Some(tangenth);
 }
-/// Sets the function pointer to the sigmoid activation function.
+
 pub fn selectSigmActivationFunction(func_ptr: &mut Option<fn(f32) -> f32>) {
-    unimplemented!();
+    *func_ptr = Some(sigmoid);
 }
-/// Asks the user to select an activation function via CLI and sets it accordingly.
+
 pub fn selectActivationFunction(func_ptr: &mut Option<fn(f32) -> f32>) {
-    unimplemented!();
+    println!("Please select the AF:");
+    println!("1 - tanh");
+    println!("2 - sigmoid");
+    print!("Select: ");
+    
+    use std::io::{self, Write};
+    let _ = io::stdout().flush();
+
+    let mut input = String::new();
+    if io::stdin().read_line(&mut input).is_ok() {
+        let choice = input.trim().parse::<i32>().unwrap_or(0);
+        if choice == 1 {
+            *func_ptr = Some(tangenth);
+        } else if choice == 2 {
+            *func_ptr = Some(sigmoid);
+        }
+    }
 }

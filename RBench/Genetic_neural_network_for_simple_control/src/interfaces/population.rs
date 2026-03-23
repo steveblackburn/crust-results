@@ -17,29 +17,50 @@ pub struct Pop {
 }
 /// Clear/deallocate InputPop (in Rust usually handled by `Drop`, but shown for parity).
 fn clearInputPop(input: &mut InputPop) {
-    unimplemented!();
+    // Rust handles Drop
 }
-/// Creates an InputPop structure using max/min bounds and a size array.
+
 pub fn createInputPop(input_pop: &mut InputPop, max: &[f32], min: &[f32], size: &[i32]) {
-    unimplemented!();
+    input_pop.rows = size[0] as usize;
+    input_pop.cols = size[1] as usize;
+
+    input_pop.s[0] = max[..input_pop.cols].to_vec();
+    input_pop.s[1] = min[..input_pop.cols].to_vec();
 }
-/// Allocates a population from an InputPop definition.
+
 fn alocatePopulation(input: &mut InputPop, population: &mut Pop) {
-    unimplemented!();
+    population.cols = input.cols;
+    population.rows = input.rows;
+
+    population.pop = vec![vec![0.0; population.cols]; population.rows];
+
+    population.s[0] = input.s[0].clone();
+    population.s[1] = input.s[1].clone();
 }
-/// Deallocates the memory held by a Pop structure.
+
 pub fn clearPopulation(population: &mut Pop) {
-    unimplemented!();
+    // Rust handles Drop
 }
-/// Creates a random population from the given input constraints.
+
 pub fn createStructure(input: &mut InputPop, population: &mut Pop) {
-    unimplemented!();
+    alocatePopulation(input, population);
+    generateRandomPopulation(population);
 }
-/// Fills the population with random values within the constraints in `s`.
+
 pub fn generateRandomPopulation(population: &mut Pop) {
-    unimplemented!();
+    for y in 0..population.rows {
+        for i in 0..population.cols {
+            population.pop[y][i] = createRandomFloat(population.s[1][i], population.s[0][i]);
+        }
+    }
 }
-/// Places a part of the source population into the target population using the index range.
+
 pub fn placePartOfPop(pop: &mut Pop, source: &Pop, indexes: &[usize; 2]) {
-    unimplemented!();
+    let mut global_index = 0;
+    for i in indexes[0]..indexes[1] {
+        if i < pop.pop.len() && global_index < source.pop.len() {
+            pop.pop[i] = source.pop[global_index].clone();
+            global_index += 1;
+        }
+    }
 }

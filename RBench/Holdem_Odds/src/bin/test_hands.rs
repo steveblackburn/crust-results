@@ -130,7 +130,7 @@ fn test_hand_classify_straight() {
         let hand = hand_str.split_whitespace().map(|part| {
             Card::new(
                 Rank::from_char(part.chars().next().unwrap()),
-                Suit::Spade,
+                Suit::from_char(part.chars().nth(1).unwrap()),
             )
         }).collect::<Vec<_>>().try_into().expect("Hand should have exactly 5 cards");
         assert_eq!(hand_classify(&hand), HandType::Straight, "{:?} should be a straight", hand);
@@ -190,7 +190,7 @@ fn test_hand_classify_two_pair() {
         let hand = hand_str.split_whitespace().map(|part| {
             Card::new(
                 Rank::from_char(part.chars().next().unwrap()),
-                Suit::Spade,
+                Suit::from_char(part.chars().nth(1).unwrap()),
             )
         }).collect::<Vec<_>>().try_into().expect("Hand should have exactly 5 cards");
         assert_eq!(hand_classify(&hand), HandType::TwoPair, "{:?} should be a two pair", hand);
@@ -207,7 +207,7 @@ fn test_hand_classify_pair() {
         let hand = hand_str.split_whitespace().map(|part| {
             Card::new(
                 Rank::from_char(part.chars().next().unwrap()),
-                Suit::Spade,
+                Suit::from_char(part.chars().nth(1).unwrap()),
             )
         }).collect::<Vec<_>>().try_into().expect("Hand should have exactly 5 cards");
         assert_eq!(hand_classify(&hand), HandType::Pair, "{:?} should be a pair", hand);
@@ -224,7 +224,7 @@ fn test_hand_classify_high_card() {
         let hand = hand_str.split_whitespace().map(|part| {
             Card::new(
                 Rank::from_char(part.chars().next().unwrap()),
-                Suit::Spade,
+                Suit::from_char(part.chars().nth(1).unwrap()),
             )
         }).collect::<Vec<_>>().try_into().expect("Hand should have exactly 5 cards");
         assert_eq!(hand_classify(&hand), HandType::HighCard, "{:?} should be a high card", hand);
@@ -404,13 +404,13 @@ fn test_hand_compare() {
         let mut hand1 = pair[0].split_whitespace().map(|part| {
             Card::new(
                 Rank::from_char(part.chars().next().unwrap()),
-                Suit::Spade,
+                Suit::from_char(part.chars().nth(1).unwrap()),
             )
         }).collect::<Vec<_>>().try_into().expect("Hand should have exactly 5 cards");
         let mut hand2 = pair[1].split_whitespace().map(|part| {
             Card::new(
                 Rank::from_char(part.chars().next().unwrap()),
-                Suit::Spade,
+                Suit::from_char(part.chars().nth(1).unwrap()),
             )
         }).collect::<Vec<_>>().try_into().expect("Hand should have exactly 5 cards");
         hand_sort(&mut hand1);
